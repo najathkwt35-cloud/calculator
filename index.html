@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090B;
+      --glass: rgba(255,255,255,0.08);
+      --glass-border: rgba(255,255,255,0.08);
+      --primary: #3B82F6;
+      --accent: #2563EB;
+      --success: #22C55E;
+      --danger: #EF4444;
+      --text: #FFFFFF;
+      --text-sec: #94A3B8;
+      --btn-bg: rgba(255,255,255,0.06);
+      --btn-hover: rgba(255,255,255,0.12);
+      --radius: 16px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .bg-orbs { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.4;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .orb1 { width: 300px; height: 300px; background: #3B82F6; top: -100px; left: -80px; }
+    .orb2 { width: 250px; height: 250px; background: #22C55E; bottom: -80px; right: -60px; animation-delay: 3s; }
+    .orb3 { width: 200px; height: 200px; background: #EF4444; top: 50%; left: 50%; animation-delay: 5s; }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(30px, -30px); }
+    }
+
+    .calculator {
+      position: relative;
+      z-index: 1;
+      width: 360px;
+      background: var(--glass);
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .display {
+      background: rgba(0,0,0,0.3);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .expression { font-size: 14px; color: var(--text-sec); min-height: 20px; word-break: break-all; margin-bottom: 8px; }
+
+    .result { font-size: 42px; font-weight: 600; color: var(--text); word-break: break-all; line-height: 1.1; transition: all 0.2s ease; }
+
+    .btn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+    .btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 17px;
+      font-weight: 500;
+      border: none;
+      border-radius: 12px;
+      padding: 18px 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: var(--btn-bg);
+      color: var(--text);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:hover { background: var(--btn-hover); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+    .btn:active { transform: scale(0.94); }
+
+    .btn.op { background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; font-weight: 600; }
+    .btn.op:hover { background: linear-gradient(135deg, #4f8ff7, #3570d9); box-shadow: 0 6px 25px rgba(59,130,246,0.4); }
+
+    .btn.func { background: rgba(255,255,255,0.04); color: var(--text-sec); font-size: 14px; }
+    .btn.func:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+
+    .btn.equals { background: linear-gradient(135deg, var(--success), #16a34a); color: white; font-size: 22px; font-weight: 700; grid-row: span 2; }
+    .btn.equals:hover { box-shadow: 0 6px 30px rgba(34,197,94,0.5); }
+
+    @media (max-width: 400px) {
+      .calculator { width: 95vw; padding: 16px; border-radius: 22px; }
+      .btn { padding: 14px 0; font-size: 15px; border-radius: 10px; }
+      .result { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <div class="calculator">
+    <div class="display">
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+    </div>
+
+    <div class="btn-grid">
+      <button class="btn func" data-action="mc">MC</button>
+      <button class="btn func" data-action="mr">MR</button>
+      <button class="btn func" data-action="m+">M+</button>
+      <button class="btn func" data-action="m-">M-</button>
+
+      <button class="btn func" data-action="clear">AC</button>
+      <button class="btn func" data-action="delete">DEL</button>
+      <button class="btn op" data-action="percent">%</button>
+      <button class="btn op" data-action="operator" data-value="/">÷</button>
+
+      <button class="btn num" data-action="number" data-value="7">7</button>
+      <button class="btn num" data-action="number" data-value="8">8</button>
+      <button class="btn num" data-action="number" data-value="9">9</button>
+      <button class="btn op" data-action="operator" data-value="*">×</button>
+
+      <button class="btn num" data-action="number" data-value="4">4</button>
+      <button class="btn num" data-action="number" data-value="5">5</button>
+      <button class="btn num" data-action="number" data-value="6">6</button>
+      <button class="btn op" data-action="operator" data-value="-">−</button>
+
+      <button class="btn num" data-action="number" data-value="1">1</button>
+      <button class="btn num" data-action="number" data-value="2">2</button>
+      <button class="btn num" data-action="number" data-value="3">3</button>
+      <button class="btn op" data-action="operator" data-value="+">+</button>
+
+      <button class="btn num" data-action="negate">±</button>
+      <button class="btn num" data-action="number" data-value="0">0</button>
+      <button class="btn num" data-action="decimal">.</button>
+      <button class="btn equals" data-action="equals">=</button>
+    </div>
+  </div>
+
+  <script>
+    const expression = document.getElementById('expression');
+    const result = document.getElementById('result');
+    const buttons = document.querySelectorAll('.btn');
+
+    let current = '0';
+    let prev = '';
+    let operator = null;
+    let shouldReset = false;
+
+    function updateDisplay() {
+      result.textContent = current;
+      if (operator && prev) {
+        const sym = { '/': '÷', '*': '×', '-': '−', '+': '+' };
+        expression.textContent = `${prev} ${sym[operator] || operator}`;
+      } else {
+        expression.textContent = '';
+      }
+    }
+
+    function inputNumber(val) {
+      if (shouldReset) { current = val; shouldReset = false; }
+      else if (current === '0' && val !== '.') { current = val; }
+      else { if (val === '.' && current.includes('.')) return; current += val; }
+      updateDisplay();
+    }
+
+    function inputOperator(op) {
+      if (operator && !shouldReset) calculate();
+      prev = current;
+      operator = op;
+      shouldReset = true;
+      updateDisplay();
+    }
+
+    function calculate() {
+      if (!operator || !prev) return;
+      const a = parseFloat(prev);
+      const b = parseFloat(current);
+      let res;
+      switch (operator) {
+        case '+': res = a + b; break;
+        case '-': res = a - b; break;
+        case '*': res = a * b; break;
+        case '/': res = b !== 0 ? a / b : 'Error'; break;
+      }
+      current = res === 'Error' ? 'Error' : String(parseFloat(res.toFixed(10)));
+      expression.textContent = `${prev} ${operator} ${current} =`;
+      operator = null;
+      prev = '';
+      shouldReset = true;
+      updateDisplay();
+    }
+
+    function clearAll() { current = '0'; prev = ''; operator = null; shouldReset = false; updateDisplay(); }
+
+    function deleteLast() { if (shouldReset) return; current = current.length > 1 ? current.slice(0, -1) : '0'; updateDisplay(); }
+
+    function percent() { current = String(parseFloat(current) / 100); updateDisplay(); }
+
+    function negate() { current = String(-parseFloat(current)); updateDisplay(); }
+
+    let memory = 0;
+    function memClear() { memory = 0; }
+    function memRecall() { current = String(memory); updateDisplay(); }
+    function memAdd() { memory += parseFloat(current); }
+    function memSub() { memory -= parseFloat(current); }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        const value = btn.dataset.value;
+        switch (action) {
+          case 'number': inputNumber(value); break;
+          case 'operator': inputOperator(value); break;
+          case 'equals': calculate(); break;
+          case 'clear': clearAll(); break;
+          case 'delete': deleteLast(); break;
+          case 'decimal': inputNumber('.'); break;
+          case 'percent': percent(); break;
+          case 'negate': negate(); break;
+          case 'mc': memClear(); break;
+          case 'mr': memRecall(); break;
+          case 'm+': memAdd(); break;
+          case 'm-': memSub(); break;
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9') inputNumber(e.key);
+      else if (e.key === '.') inputNumber('.');
+      else if (['+', '-', '*', '/'].includes(e.key)) inputOperator(e.key);
+      else if (e.key === 'Enter' || e.key === '=') calculate();
+      else if (e.key === 'Backspace') deleteLast();
+      else if (e.key === 'Escape') clearAll();
+      else if (e.key === '%') percent();
+    });
+  </script>
+</body>
+</html>
